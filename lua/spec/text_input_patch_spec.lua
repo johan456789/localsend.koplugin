@@ -124,11 +124,12 @@ describe("LocalSend text input patch", function()
             self._input_widget = inputbox
             self.focused_field_idx = inputbox.idx
         end
+        -- UIManager:close sends CloseWidget to children before the dialog's own handler.
         function MultiInputDialog:close()
-            self:onClose()
             for _, field in ipairs(self.input_fields) do
                 field:onCloseWidget()
             end
+            self:onClose()
         end
         function MultiInputDialog:texts()
             local texts = {}
@@ -278,10 +279,12 @@ describe("LocalSend text input patch", function()
             assert.are.equal("ab", input:getText())
         end)
 
-        it("copies text to the clipboard when the field cannot take it", function()
-            local dialog = InputDialog:new{}
+        it("copies text to the clipboard when the widget cannot take text", function()
+            local input = InputText:new{}
             startReceiver()
-            dialog._input_widget.setText = false
+            input.setText = nil
+            input.getText = nil
+            setmetatable(input, nil)
 
             receive("b")
 

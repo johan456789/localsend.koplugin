@@ -157,7 +157,8 @@ end
 -- A multi-field dialog (MultiInputDialog) builds one InputText per field, so
 -- the tracked widget is the last field built, not the one with focus. The
 -- dialog keeps its focused field in _input_widget and updates it on every
--- focus change, so follow that instead.
+-- focus change, so follow that instead. _input_widget is a KOReader internal:
+-- if it is renamed upstream, this falls back to the tracked widget.
 local function getFocusedInput(input_widget)
     local parent = input_widget.parent
     local focused = parent and parent._input_widget

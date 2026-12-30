@@ -153,6 +153,21 @@ local function readTextFile(filepath)
     return content
 end
 
+-- Resolve the field that has focus when text arrives.
+-- A multi-field dialog (MultiInputDialog) builds one InputText per field, so
+-- the tracked widget is the last field built, not the one with focus. The
+-- dialog keeps its focused field in _input_widget and updates it on every
+-- focus change, so follow that instead.
+local function getFocusedInput(input_widget)
+    local parent = input_widget.parent
+    local focused = parent and parent._input_widget
+    if focused and focused ~= input_widget and focused.parent == parent
+            and focused.setText and not focused.readonly then
+        return focused
+    end
+    return input_widget
+end
+
 -- Insert text into the active input widget
 local function insertTextIntoInput(text)
     local input_widget = TextInputIntegration.active_input_widget
@@ -160,6 +175,7 @@ local function insertTextIntoInput(text)
         logger.warn(LOG_PREFIX, "No active input widget")
         return false
     end
+    input_widget = getFocusedInput(input_widget)
 
     -- Try different methods to insert text
     -- Method 1: If it's an InputText widget with setText
